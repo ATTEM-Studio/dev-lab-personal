@@ -1,0 +1,1727 @@
+{
+  "lessons": [
+    {
+      "title": "내 매장 주문만 열기",
+      "concept": "같은 주문 앱을 두 매장이 쓴다. 서버는 로그인한 계정에 연결된 매장을 확인하고 그 매장의 주문만 돌려준다. 역할을 바꾸며 주문 번호를 비교해 보자.",
+      "question": "로그아웃 상태에서 매장 주문을 요청하면 어떻게 처리해야 할까요?",
+      "options": [
+        "최근에 본 주문 표시",
+        "로그인 요청 후 주문 숨김",
+        "두 매장의 합계 표시"
+      ],
+      "answer": 1,
+      "hint": "누가 요청했는지 모르면 어느 매장의 자료를 보여줄지도 정할 수 없어요.",
+      "lab": {
+        "label": "샘플 계정",
+        "values": [
+          "하단점 직원",
+          "만덕점 직원",
+          "로그아웃"
+        ],
+        "outputs": [
+          "하단점 주문 H-101, H-102",
+          "만덕점 주문 M-201",
+          "로그인 필요 · 주문 0건 표시"
+        ]
+      },
+      "guide": {
+        "explanation": "매장별 기록에는 소유자가 있다. 화면에서 숨기는 것만으로는 충분하지 않아 서버가 로그인한 사용자와 주문의 매장을 대조해야 한다.",
+        "task": "작업 공간 첫 줄의 매장 이름을 하단점과 만덕점으로 바꿔 각 주문 목록을 비교하세요.",
+        "criterion": "주소를 바꿔 다른 매장 주문을 요청해도 서버에서 거절하는 규칙을 설명할 수 있나요?"
+      },
+      "codeLab": {
+        "prompt": "로그인한 매장의 주문만 배열로 반환하세요. 매장 이름은 주문 값이 아닌 로그인 정보에서 받습니다.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "loginStore": "A",
+              "orders": [
+                {
+                  "store": "A",
+                  "id": 1
+                },
+                {
+                  "store": "B",
+                  "id": 2
+                }
+              ]
+            },
+            "expected": [
+              {
+                "store": "A",
+                "id": 1
+              }
+            ]
+          },
+          {
+            "input": {
+              "loginStore": "B",
+              "orders": [
+                {
+                  "store": "A",
+                  "id": 1
+                }
+              ]
+            },
+            "expected": []
+          },
+          {
+            "input": {
+              "loginStore": "A",
+              "orders": []
+            },
+            "expected": []
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.orders.filter(x=>x.store===input.loginStore);\n}"
+      }
+    },
+    {
+      "title": "직원과 점장의 권한표",
+      "concept": "주문을 볼 수 있는 직원도 정산을 확정할 권한은 없을 수 있다. 같은 매장 안에서 세 가지 작업에 필요한 역할을 구분한다.",
+      "question": "직원이 정산 버튼을 볼 수 없어도 필요한 검사는 무엇일까요?",
+      "options": [
+        "글자 크기 검사",
+        "서버에서 작업 권한 검사",
+        "화면 너비 검사"
+      ],
+      "answer": 1,
+      "hint": "실제 기록을 바꾸는 곳에서 권한을 확인해야 해요.",
+      "lab": {
+        "label": "작업과 역할",
+        "values": [
+          "직원 · 주문 조회",
+          "직원 · 정산 확정",
+          "점장 · 정산 확정"
+        ],
+        "outputs": [
+          "조회 허용",
+          "권한 부족 · 정산 내역 유지",
+          "정산 1건 확정"
+        ]
+      },
+      "guide": {
+        "explanation": "직원과 점장이 할 수 있는 일을 표로 정하면 권한 오류를 찾기 쉽다. 조회, 수정, 삭제를 각각 구분한다.",
+        "task": "직원과 점장이 주문 보기·취소·직원 추가를 할 수 있는지 표로 작성하세요.",
+        "criterion": "화면 버튼을 숨기는 경우에도 서버가 각 요청을 검사하나요?"
+      },
+      "codeLab": {
+        "prompt": "직원은 조회만, 점장은 조회와 취소, 관리는 모두 가능할 때 역할과 작업의 허용 여부를 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "role": "직원",
+              "action": "조회"
+            },
+            "expected": true
+          },
+          {
+            "input": {
+              "role": "직원",
+              "action": "취소"
+            },
+            "expected": false
+          },
+          {
+            "input": {
+              "role": "점장",
+              "action": "취소"
+            },
+            "expected": true
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.role===\"관리\"||(input.role===\"점장\"&&[\"조회\",\"취소\"].includes(input.action))||(input.role===\"직원\"&&input.action===\"조회\");\n}"
+      }
+    },
+    {
+      "title": "주문 한 건의 이동 경로",
+      "concept": "주문 화면, 처리 서버, 저장소를 차례로 관찰한다. 각 단계에서 확인할 수 있는 흔적이 다르다.",
+      "question": "저장소에는 주문이 있고 화면에만 안 보이면 먼저 어떤 상태를 볼까요?",
+      "options": [
+        "주문 목록 조회와 화면 갱신",
+        "매장 인터넷 요금",
+        "소금빵 단가"
+      ],
+      "answer": 0,
+      "hint": "기록이 생성된 시점 이후의 경로를 따라가세요.",
+      "lab": {
+        "label": "관찰 지점",
+        "values": [
+          "입력 화면",
+          "처리 서버",
+          "저장소"
+        ],
+        "outputs": [
+          "주문 보내기 누름",
+          "H-103 접수 처리",
+          "H-103 저장 확인"
+        ]
+      },
+      "guide": {
+        "explanation": "주문은 화면에서 서버로 요청되고 서버가 데이터베이스에 저장한 뒤 응답한다. 어느 단계에서 실패했는지에 따라 복구 방법이 달라진다.",
+        "task": "주문 버튼을 누른 순간부터 주문 번호가 보일 때까지 네 단계를 순서대로 적으세요.",
+        "criterion": "서버 응답이 늦을 때 이미 저장된 주문을 다시 만드는 위험이 있나요?"
+      },
+      "codeLab": {
+        "prompt": "처리 단계 배열에서 처음 실패한 단계의 이름을 반환하세요. 모두 성공하면 정상입니다.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": [
+              {
+                "step": "화면",
+                "ok": true
+              },
+              {
+                "step": "서버",
+                "ok": false
+              }
+            ],
+            "expected": "서버"
+          },
+          {
+            "input": [],
+            "expected": "정상"
+          },
+          {
+            "input": [
+              {
+                "step": "DB",
+                "ok": true
+              }
+            ],
+            "expected": "정상"
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.find(x=>!x.ok)?.step||\"정상\";\n}"
+      }
+    },
+    {
+      "title": "테스트 주문 공간 분리",
+      "concept": "연습용 주문을 미리보기 환경에 넣고 운영 환경의 주문 수와 비교한다. 두 환경은 별도의 저장소를 사용한다.",
+      "question": "가짜 주문 20건으로 새 기능을 확인할 곳은 어디일까요?",
+      "options": [
+        "실제 고객의 주문 목록",
+        "고객에게 보낸 정산서",
+        "샘플 DB가 연결된 미리보기"
+      ],
+      "answer": 2,
+      "hint": "실제 매출 합계가 바뀌지 않는 환경을 고르세요.",
+      "lab": {
+        "label": "확인할 환경",
+        "values": [
+          "연습 공간 변경 전",
+          "연습 주문 추가 후",
+          "운영 공간 확인"
+        ],
+        "outputs": [
+          "샘플 주문 3건",
+          "샘플 주문 4건",
+          "실제 주문 12건 유지"
+        ]
+      },
+      "guide": {
+        "explanation": "시험용 데이터와 실제 주문은 나누어야 한다. 시험 주문이 매출 집계에 섞이면 고객 보고서가 틀린다.",
+        "task": "테스트 주문 한 건이 실제 고객 화면과 매출에 나타나지 않게 할 분리 규칙을 쓰세요.",
+        "criterion": "운영 데이터베이스에서 시험 주문을 실수로 만들지 않게 할 절차가 있나요?"
+      },
+      "codeLab": {
+        "prompt": "환경이 test인 주문만 테스트 목록으로 골라 운영 주문과 분리하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": [
+              {
+                "id": 1,
+                "environment": "test"
+              },
+              {
+                "id": 2,
+                "environment": "prod"
+              }
+            ],
+            "expected": [
+              1
+            ]
+          },
+          {
+            "input": [],
+            "expected": []
+          },
+          {
+            "input": [
+              {
+                "id": 3,
+                "environment": "test"
+              }
+            ],
+            "expected": [
+              3
+            ]
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.filter(x=>x.environment===\"test\").map(x=>x.id);\n}"
+      }
+    },
+    {
+      "title": "개인정보 없이 오류 남기기",
+      "concept": "요청 번호·발생 시각·단계만 있어도 주문 실패를 추적할 수 있다. 전화번호나 로그인 정보가 기록에 섞이지 않게 항목을 고른다.",
+      "question": "동일한 주문의 실패 기록을 찾을 때 가장 적절한 식별자는?",
+      "options": [
+        "고객 전화번호 전체",
+        "로그인 비밀번호",
+        "개인정보가 없는 요청 번호"
+      ],
+      "answer": 2,
+      "hint": "문제의 요청을 다른 요청과 구분하기만 하면 돼요.",
+      "lab": {
+        "label": "기록에 남길 항목",
+        "values": [
+          "시각만",
+          "시각과 요청 번호",
+          "시각·요청 번호·단계"
+        ],
+        "outputs": [
+          "14:03 · 같은 시간에 주문 4건",
+          "14:03 · R17 추적 가능",
+          "14:03 · R17 · 저장 단계 실패"
+        ]
+      },
+      "guide": {
+        "explanation": "오류 기록에는 요청 시각, 처리 단계, 추적 번호를 남긴다. 전화번호나 비밀번호 같은 내용은 기록에서 제외한다.",
+        "task": "주문 실패 로그 한 줄을 쓰고 민감한 값이 포함됐는지 직접 확인하세요.",
+        "criterion": "로그만으로 어느 요청이 실패했는지 찾으면서 고객 정보는 노출되지 않나요?"
+      },
+      "codeLab": {
+        "prompt": "로그 입력 객체에서 전화번호와 비밀번호를 제외하고 시각·추적 번호·상태만 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "time": "10:00",
+              "requestId": "r1",
+              "status": 500,
+              "phone": "010",
+              "password": "secret"
+            },
+            "expected": {
+              "time": "10:00",
+              "requestId": "r1",
+              "status": 500
+            }
+          },
+          {
+            "input": {
+              "time": "11:00",
+              "requestId": "r2",
+              "status": 200
+            },
+            "expected": {
+              "time": "11:00",
+              "requestId": "r2",
+              "status": 200
+            }
+          },
+          {
+            "input": {
+              "time": "12:00",
+              "requestId": "r3",
+              "status": 400,
+              "phone": "000"
+            },
+            "expected": {
+              "time": "12:00",
+              "requestId": "r3",
+              "status": 400
+            }
+          }
+        ],
+        "solution": "function solution(input) {\n  return ({time:input.time,requestId:input.requestId,status:input.status});\n}"
+      }
+    },
+    {
+      "title": "장애가 시작된 곳 찾기",
+      "concept": "샘플 장애의 시간표를 읽고 최초로 실패한 단계를 찾는다. 후속 오류보다 앞선 사건부터 확인한다.",
+      "question": "화면 표시 오류 전에 DB 연결 실패가 기록됐다면 먼저 무엇을 확인할까요?",
+      "options": [
+        "데이터베이스 연결 상태",
+        "버튼 문구",
+        "메뉴 사진"
+      ],
+      "answer": 0,
+      "hint": "가장 먼저 실패한 사건의 시각을 보세요.",
+      "lab": {
+        "label": "시간대",
+        "values": [
+          "14:02",
+          "14:03",
+          "14:04"
+        ],
+        "outputs": [
+          "R16 주문 정상 저장",
+          "R17 저장소 연결 대기 시간 초과",
+          "R17 실패 안내 표시"
+        ]
+      },
+      "guide": {
+        "explanation": "장애를 찾을 때는 시작 시각과 최근 변경 사항을 비교한다. 사용자 화면·서버 응답·데이터 저장을 순서대로 살핀다.",
+        "task": "오전 10시부터 주문이 실패한다는 신고를 받았을 때 가장 먼저 확인할 세 가지를 적으세요.",
+        "criterion": "고객에게 실패 범위와 임시 대응을 설명할 수 있나요?"
+      },
+      "codeLab": {
+        "prompt": "시각이 장애 시작 이후인 실패 요청의 번호만 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "since": "10:00",
+              "logs": [
+                {
+                  "time": "09:00",
+                  "status": 500,
+                  "id": 1
+                },
+                {
+                  "time": "10:05",
+                  "status": 500,
+                  "id": 2
+                }
+              ]
+            },
+            "expected": [
+              2
+            ]
+          },
+          {
+            "input": {
+              "since": "10:00",
+              "logs": []
+            },
+            "expected": []
+          },
+          {
+            "input": {
+              "since": "10:00",
+              "logs": [
+                {
+                  "time": "11:00",
+                  "status": 200,
+                  "id": 3
+                }
+              ]
+            },
+            "expected": []
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.logs.filter(x=>x.time>=input.since&&x.status>=500).map(x=>x.id);\n}"
+      }
+    },
+    {
+      "title": "다시 눌러도 주문 한 건",
+      "concept": "응답을 받기 전에 화면이 끊길 수 있다. 같은 주문 재시도에 같은 요청 번호를 쓰면 서버가 기존 처리 결과를 돌려줄 수 있다.",
+      "question": "응답이 끊겨 같은 주문을 다시 보낼 때 유지할 값은?",
+      "options": [
+        "새 메뉴 이름",
+        "같은 요청 번호",
+        "새 결제 금액"
+      ],
+      "answer": 1,
+      "hint": "이번 시도가 이전 주문과 같은 의도임을 표시해야 해요.",
+      "lab": {
+        "label": "시도 유형",
+        "values": [
+          "첫 접수 R21",
+          "같은 번호로 재시도",
+          "새 번호 R22로 접수"
+        ],
+        "outputs": [
+          "주문 H-104 생성",
+          "H-104 결과 재사용 · 총 1건",
+          "새 주문 H-105 생성 · 총 2건"
+        ]
+      },
+      "guide": {
+        "explanation": "네트워크가 느리면 같은 주문 요청이 반복될 수 있다. 요청마다 같은 식별자를 보내고 서버가 이미 처리한 요청을 확인해야 한다.",
+        "task": "주문 버튼을 두 번 누른 상황에서 서버가 두 요청을 어떻게 구분할지 적으세요.",
+        "criterion": "결제나 재고가 중복으로 반영되지 않나요?"
+      },
+      "codeLab": {
+        "prompt": "이미 처리한 요청 번호면 기존 주문을 반환하고 아니면 신규 주문을 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "requestId": "a",
+              "existing": [
+                {
+                  "requestId": "a",
+                  "id": 1
+                }
+              ],
+              "nextId": 2
+            },
+            "expected": {
+              "requestId": "a",
+              "id": 1
+            }
+          },
+          {
+            "input": {
+              "requestId": "b",
+              "existing": [],
+              "nextId": 2
+            },
+            "expected": {
+              "requestId": "b",
+              "id": 2
+            }
+          },
+          {
+            "input": {
+              "requestId": "c",
+              "existing": [
+                {
+                  "requestId": "b",
+                  "id": 1
+                }
+              ],
+              "nextId": 3
+            },
+            "expected": {
+              "requestId": "c",
+              "id": 3
+            }
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.existing.find(x=>x.requestId===input.requestId)||{requestId:input.requestId,id:input.nextId};\n}"
+      }
+    },
+    {
+      "title": "백업 시점 정하기",
+      "concept": "정상 백업 이후에 생긴 주문은 해당 백업 안에 없다. 주문 생성 시각과 백업 시각을 비교한다.",
+      "question": "오후 1시 백업을 복원하면 1시 10분에 접수한 주문은 어떻게 될까요?",
+      "options": [
+        "항상 두 번 복구됨",
+        "백업에서 바로 복구됨",
+        "해당 백업에는 없음"
+      ],
+      "answer": 2,
+      "hint": "스냅샷은 사진을 찍은 시점의 기록을 담아요.",
+      "lab": {
+        "label": "백업 후보",
+        "values": [
+          "오전 9시",
+          "정오",
+          "오후 1시"
+        ],
+        "outputs": [
+          "H-101까지 포함",
+          "H-112까지 포함",
+          "H-118까지 포함"
+        ]
+      },
+      "guide": {
+        "explanation": "백업은 파일이 있다는 사실보다 복원 가능한 시점이 중요하다. 얼마나 많은 주문을 잃어도 되는지에 따라 주기를 정한다.",
+        "task": "하루 100건의 주문이 들어오는 매장에서 허용할 최대 손실 시간을 정하고 백업 주기를 제안하세요.",
+        "criterion": "마지막 성공 백업의 시각을 확인할 방법이 있나요?"
+      },
+      "codeLab": {
+        "prompt": "마지막 성공 백업 이후 경과 시간이 허용 분을 넘으면 백업 필요를 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "now": 100,
+              "last": 90,
+              "limit": 5
+            },
+            "expected": "백업 필요"
+          },
+          {
+            "input": {
+              "now": 100,
+              "last": 98,
+              "limit": 5
+            },
+            "expected": "정상"
+          },
+          {
+            "input": {
+              "now": 100,
+              "last": 95,
+              "limit": 5
+            },
+            "expected": "정상"
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.now-input.last>input.limit?\"백업 필요\":\"정상\";\n}"
+      }
+    },
+    {
+      "title": "복구된 주문 대조하기",
+      "concept": "백업을 분리된 연습 공간에 복원한다. 원래 기록한 주문 수, 총액, 마지막 주문 번호를 함께 대조한다.",
+      "question": "백업 파일이 실제로 쓸 수 있는지 확인한 근거는?",
+      "options": [
+        "파일명이 오늘 날짜임",
+        "연습 공간에 복원하고 대조값이 일치함",
+        "다운로드 아이콘이 보임"
+      ],
+      "answer": 1,
+      "hint": "다시 읽을 수 있는 데이터가 있어야 복구가 끝나요.",
+      "lab": {
+        "label": "검사 단계",
+        "values": [
+          "파일 확인",
+          "연습 DB 복원",
+          "대조표 확인"
+        ],
+        "outputs": [
+          "백업 파일 존재",
+          "주문 테이블 조회 성공",
+          "18건 · 93,000원 · H-118 일치"
+        ]
+      },
+      "guide": {
+        "explanation": "복구 성공은 프로그램 실행만으로 판단할 수 없다. 백업 시점의 주문 수와 샘플 기록을 원본과 대조한다.",
+        "task": "백업에 있던 주문 세 건의 번호·매장·금액을 복구 뒤 확인하는 목록을 만드세요.",
+        "criterion": "다른 매장의 주문이 섞이지 않았나요?"
+      },
+      "codeLab": {
+        "prompt": "원본 주문과 복구 주문에서 주문 번호를 비교해 빠진 번호를 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "original": [
+                1,
+                2,
+                3
+              ],
+              "restored": [
+                1,
+                3
+              ]
+            },
+            "expected": [
+              2
+            ]
+          },
+          {
+            "input": {
+              "original": [],
+              "restored": []
+            },
+            "expected": []
+          },
+          {
+            "input": {
+              "original": [
+                5
+              ],
+              "restored": [
+                5
+              ]
+            },
+            "expected": []
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.original.filter(id=>!input.restored.includes(id));\n}"
+      }
+    },
+    {
+      "title": "새 버전의 출발선",
+      "concept": "미리보기에서 주문 생성과 조회, 직원 권한을 점검한다. 배포 기록에 확인한 버전과 결과를 남긴다.",
+      "question": "후보 버전에서 정산 권한 검사가 실패하면 다음 행동은?",
+      "options": [
+        "모든 직원에게 권한 부여",
+        "즉시 전체 배포",
+        "배포를 보류하고 수정 후 재검사"
+      ],
+      "answer": 2,
+      "hint": "실제 매장에 영향을 주기 전에 필수 경로를 통과해야 해요.",
+      "lab": {
+        "label": "버전 점검",
+        "values": [
+          "v1 운영본",
+          "v2 후보 점검",
+          "v2 수정 후 재검사"
+        ],
+        "outputs": [
+          "주문·조회·권한 통과",
+          "주문 통과 · 권한 실패",
+          "세 항목 통과 · 배포 후보"
+        ]
+      },
+      "guide": {
+        "explanation": "새 버전을 내보내기 전에는 어떤 버전이 배포될지, 데이터 구조가 바뀌는지 확인한다. 변경 사항과 이전 버전을 기록한다.",
+        "task": "배포 후보 버전의 변경점 두 개와 검증할 업무 흐름 세 개를 적으세요.",
+        "criterion": "문제가 생기면 되돌릴 버전과 담당자가 명확한가요?"
+      },
+      "codeLab": {
+        "prompt": "검사 항목의 ok가 모두 true인 경우에만 배포 가능을 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": [
+              {
+                "ok": true
+              },
+              {
+                "ok": true
+              }
+            ],
+            "expected": "배포 가능"
+          },
+          {
+            "input": [
+              {
+                "ok": true
+              },
+              {
+                "ok": false
+              }
+            ],
+            "expected": "배포 보류"
+          },
+          {
+            "input": [],
+            "expected": "배포 가능"
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.every(x=>x.ok)?\"배포 가능\":\"배포 보류\";\n}"
+      }
+    },
+    {
+      "title": "되돌릴 때 남아야 할 주문",
+      "concept": "버전을 되돌려도 배포 후 들어온 주문이 보존되어야 한다. 이전 코드가 현재 DB를 읽을 수 있는지도 확인한다.",
+      "question": "주문 데이터가 정상이고 새 화면만 깨졌다면 복구 후보는?",
+      "options": [
+        "호환성을 확인한 이전 앱 버전",
+        "어제의 DB로 무조건 교체",
+        "주문 전체 삭제"
+      ],
+      "answer": 0,
+      "hint": "손상된 부분과 건강한 부분을 나누어 보세요.",
+      "lab": {
+        "label": "복구 방법 비교",
+        "values": [
+          "화면 버전 복원",
+          "어제 DB로 복원",
+          "복원 후 조회 검사"
+        ],
+        "outputs": [
+          "호환되는 v1 코드로 전환",
+          "오늘 주문 8건이 복원본에서 빠짐",
+          "오늘 주문 8건 유지 확인"
+        ]
+      },
+      "guide": {
+        "explanation": "화면 코드를 되돌려도 이미 저장한 주문은 남아야 한다. 데이터 구조 변경이 있다면 예전 코드와의 호환성도 살핀다.",
+        "task": "배포 직후 주문 열 건이 들어온 상황에서 이전 화면으로 되돌릴 계획을 쓰세요.",
+        "criterion": "되돌린 뒤 새로 들어온 열 건을 계속 조회할 수 있나요?"
+      },
+      "codeLab": {
+        "prompt": "이전 버전에서 읽을 수 없는 데이터 변경이 있다면 되돌리기 보류를 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "backwardCompatible": true
+            },
+            "expected": "되돌리기 가능"
+          },
+          {
+            "input": {
+              "backwardCompatible": false
+            },
+            "expected": "되돌리기 보류"
+          },
+          {
+            "input": {
+              "backwardCompatible": true,
+              "newOrders": 10
+            },
+            "expected": "되돌리기 가능"
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.backwardCompatible?\"되돌리기 가능\":\"되돌리기 보류\";\n}"
+      }
+    },
+    {
+      "title": "조용할 때도 상태 확인하기",
+      "concept": "헬스 체크가 응답해도 주문 기능이 정상이라는 보장은 없다. 고객 자료를 건드리지 않는 전용 샘플로 핵심 경로를 확인한다.",
+      "question": "홈 화면은 열리지만 주문 저장이 실패한다면 추가할 측정은?",
+      "options": [
+        "로고 다운로드 수",
+        "샘플 주문 저장 성공률",
+        "홈 배경색"
+      ],
+      "answer": 1,
+      "hint": "운영자가 실제로 지키고 싶은 행동을 측정하세요.",
+      "lab": {
+        "label": "확인 범위",
+        "values": [
+          "홈 열기",
+          "저장소 읽기",
+          "전용 샘플 주문 쓰기"
+        ],
+        "outputs": [
+          "페이지 응답 정상",
+          "조회 정상",
+          "저장 실패 · 주문 경로 확인 필요"
+        ]
+      },
+      "guide": {
+        "explanation": "고객 불만이 없더라도 서비스가 멈출 수 있다. 로그인, 주문 저장, 데이터베이스 연결을 짧은 간격으로 확인한다.",
+        "task": "사람이 없을 때도 알 수 있는 실패 신호 세 개와 연락받을 담당자를 정하세요.",
+        "criterion": "시험용 점검이 실제 매출에 포함되지 않나요?"
+      },
+      "codeLab": {
+        "prompt": "로그인·주문·DB 상태 중 실패한 항목의 이름을 배열로 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "login": true,
+              "order": false,
+              "db": true
+            },
+            "expected": [
+              "order"
+            ]
+          },
+          {
+            "input": {
+              "login": false,
+              "order": false,
+              "db": true
+            },
+            "expected": [
+              "login",
+              "order"
+            ]
+          },
+          {
+            "input": {
+              "login": true,
+              "order": true,
+              "db": true
+            },
+            "expected": []
+          }
+        ],
+        "solution": "function solution(input) {\n  return Object.keys(input).filter(k=>input[k]===false);\n}"
+      }
+    },
+    {
+      "title": "한도에 맞춰 비용 계산하기",
+      "concept": "주문 요약 기능에서 테스트 단가는 100회당 500원이다. 예상 호출 수로 월비용을 계산하고 한도 초과 시 기본 요약으로 전환한다.",
+      "question": "예산이 5,000원이고 같은 단가라면 몇 회가 한도일까요?",
+      "options": [
+        "100회",
+        "10,000회",
+        "1,000회"
+      ],
+      "answer": 2,
+      "hint": "5,000원을 500원 단위로 나눈 뒤 묶음당 호출 수를 곱하세요.",
+      "lab": {
+        "label": "월 예상 호출",
+        "values": [
+          "200회",
+          "800회",
+          "1,200회"
+        ],
+        "outputs": [
+          "1,000원 예상",
+          "4,000원 예상",
+          "6,000원 예상 · 한도 초과"
+        ]
+      },
+      "guide": {
+        "explanation": "모델 호출은 1회당 비용이 작아도 이용자 수와 반복 횟수를 곱하면 커진다. 월 예상량과 초과 시 동작을 계산한다.",
+        "task": "하루 이용자 수 × 한 명의 호출 횟수 × 30일로 월 요청 횟수를 계산하고 상한을 정하세요.",
+        "criterion": "한도에 도달했을 때 고객이 알아볼 수 있는 안내가 있나요?"
+      },
+      "codeLab": {
+        "prompt": "하루 사용자 수 × 1인당 호출 수 × 30일로 월 호출 수를 계산하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "users": 10,
+              "calls": 2
+            },
+            "expected": 600
+          },
+          {
+            "input": {
+              "users": 0,
+              "calls": 2
+            },
+            "expected": 0
+          },
+          {
+            "input": {
+              "users": 100,
+              "calls": 3
+            },
+            "expected": 9000
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.users*input.calls*30;\n}"
+      }
+    },
+    {
+      "title": "두 매장의 출시 판정",
+      "concept": "계정 분리, 실제 복원, 변경 버전과 월예산을 운영 인수표에 모은다. 핵심 항목이 실패하면 원인을 해결하고 다시 평가한다.",
+      "question": "출시 직전 다른 매장 주문이 보이면 어떤 판정을 내릴까요?",
+      "options": [
+        "공개 보류 후 계정 분리 재검사",
+        "공지 후 그대로 공개",
+        "오류 표시 색만 변경"
+      ],
+      "answer": 0,
+      "hint": "다른 매장 주문이 보인다는 것은 확인해야 할 핵심 항목이 실패했다는 뜻이에요.",
+      "lab": {
+        "label": "출시 후보",
+        "values": [
+          "A · 계정 혼선",
+          "B · 복원 미확인",
+          "C · 필수 검사 통과"
+        ],
+        "outputs": [
+          "공개 보류 · 매장 범위 수정",
+          "공개 보류 · 복원 리허설 필요",
+          "후보 승인 · 실제 공개는 운영자 결정"
+        ]
+      },
+      "guide": {
+        "explanation": "출시 판단에는 매장별 접근, 주문 저장, 복구, 오류 감지, 비용 한도가 모두 포함된다. 각 항목에 담당자와 확인 결과를 남긴다.",
+        "task": "두 매장의 시험 계정을 준비했다고 가정하고 출시 전 검증 순서를 써 보세요.",
+        "criterion": "실패한 항목이 있을 때 출시를 미루는 기준이 명확한가요?"
+      },
+      "codeLab": {
+        "prompt": "접근·백업·감지·비용 검사 결과가 모두 true면 출시 가능, 아니면 보류를 반환하세요.",
+        "starter": "function solution(input) {\n  // input을 살펴보고 결과를 return하세요.\n  return input;\n}",
+        "cases": [
+          {
+            "input": {
+              "access": true,
+              "backup": true,
+              "monitor": true,
+              "budget": true
+            },
+            "expected": "출시 가능"
+          },
+          {
+            "input": {
+              "access": true,
+              "backup": false,
+              "monitor": true,
+              "budget": true
+            },
+            "expected": "출시 보류"
+          },
+          {
+            "input": {
+              "access": false,
+              "backup": true,
+              "monitor": true,
+              "budget": true
+            },
+            "expected": "출시 보류"
+          }
+        ],
+        "solution": "function solution(input) {\n  return input.access&&input.backup&&input.monitor&&input.budget?\"출시 가능\":\"출시 보류\";\n}"
+      }
+    }
+  ],
+  "weeks": [
+    {
+      "title": "첫 운영 점검표",
+      "outcome": "두 매장 주문을 계정별로 확인하고 실패한 요청 하나를 단계별로 추적한다.",
+      "lesson": {
+        "explanation": "운영의 시작은 계정별 데이터 조회, 실패 기록과 복구 가능 여부를 확인하는 것입니다. 화면의 필터만 믿지 않습니다.",
+        "task": "두 매장 계정으로 주문을 조회하고 서버 권한 검사의 예상 결과를 표로 씁니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "body": "운영자는 화면에 보이는 정보뿐 아니라 서버가 누구의 자료를 읽는지 확인해야 합니다. 매장별 데이터 분리는 조회와 수정 요청 모두에서 서버 검사가 필요합니다.",
+        "walkthrough": [
+          "두 매장·두 계정의 허용 관계 쓰기",
+          "각 계정으로 자기 매장·타 매장 조회하기",
+          "예상 상태와 실제 결과 표 만들기"
+        ],
+        "pitfall": "URL의 매장 ID를 바꾸는 것만으로 타 매장 자료를 볼 수 있으면 치명적입니다.",
+        "mastery": "타 매장 데이터는 API에서도 거절되고 본인 자료는 정상입니다.",
+        "deliverable": "두 매장 주문을 계정별로 확인하고 실패한 요청 하나를 단계별로 추적한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 1",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w01():\n    checks = {\"health\": True, \"backup_age_hours\": 2, \"owner\": \"운영자\"}\n    assert checks[\"health\"] and checks[\"backup_age_hours\"] < 24 and checks[\"owner\"]",
+          "expected": "WEEK 01: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 두 매장·두 계정의 허용 관계 쓰기 결과를 예상해 보세요. 실행 후 예상 상태와 실제 결과 표 만들기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "URL의 매장 ID를 바꾸는 것만으로 타 매장 자료를 볼 수 있으면 치명적입니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "운영 점검은 서버가 켜졌는지만 보지 않습니다. 최근 백업의 나이와 담당자를 같이 확인해야 장애 시 누가 무엇을 되돌릴지 알 수 있습니다. 이번 주의 문제는 ‘두 매장 주문을 계정별로 확인하고 실패한 요청 하나를 단계별로 추적한다.’입니다. 먼저 입력과 결과를 구분하세요. 운영자는 화면에 보이는 정보뿐 아니라 서버가 누구의 자료를 읽는지 확인해야 합니다. 매장별 데이터 분리는 조회와 수정 요청 모두에서 서버 검사가 필요합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. URL의 매장 ID를 바꾸는 것만으로 타 매장 자료를 볼 수 있으면 치명적입니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘타 매장 데이터는 API에서도 거절되고 본인 자료는 정상입니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "릴리스 예행연습",
+      "outcome": "복구 대조표와 출시 판정표를 채우고 샘플 버전을 되돌린다.",
+      "lesson": {
+        "explanation": "출시 후보는 체크리스트와 복구 리허설에 근거해 판정합니다. 데이터를 되돌릴 수 없는 변경을 별도로 표시합니다.",
+        "task": "샘플 배포를 되돌리고 복원된 주문 번호와 금액을 대조합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "body": "릴리스는 새 기능을 내놓는 동시에 이전 상태로 돌아갈 준비입니다. 화면 버전과 DB 자료가 서로 호환되는지 검토해야 합니다.",
+        "walkthrough": [
+          "시험 DB 백업하기",
+          "샘플 변경 배포하기",
+          "이전 버전으로 되돌려 주문 건수·금액 확인하기"
+        ],
+        "pitfall": "코드만 되돌리고 DB 구조가 바뀐 상태를 남기면 서비스가 실패합니다.",
+        "mastery": "복원 전후 주문 번호·건수·금액이 일치합니다.",
+        "deliverable": "복구 대조표와 출시 판정표를 채우고 샘플 버전을 되돌린다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 2",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w02():\n    release = {\"version\": \"v2\", \"smoke\": [200, 200, 200], \"rollback\": \"v1\"}\n    assert all(status == 200 for status in release[\"smoke\"])\n    assert release[\"rollback\"] != release[\"version\"]",
+          "expected": "WEEK 02: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 시험 DB 백업하기 결과를 예상해 보세요. 실행 후 이전 버전으로 되돌려 주문 건수·금액 확인하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "코드만 되돌리고 DB 구조가 바뀐 상태를 남기면 서비스가 실패합니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "릴리스 전에 대표 요청의 응답과 이전 버전 식별자를 함께 준비합니다. 배포가 끝났다는 메시지보다 실제 주문 흐름의 스모크 테스트가 판정 기준입니다. 이번 주의 문제는 ‘복구 대조표와 출시 판정표를 채우고 샘플 버전을 되돌린다.’입니다. 먼저 입력과 결과를 구분하세요. 릴리스는 새 기능을 내놓는 동시에 이전 상태로 돌아갈 준비입니다. 화면 버전과 DB 자료가 서로 호환되는지 검토해야 합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 코드만 되돌리고 DB 구조가 바뀐 상태를 남기면 서비스가 실패합니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘복원 전후 주문 번호·건수·금액이 일치합니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "내 서비스 구조 그리기",
+      "outcome": "화면·서버·저장소 소유자를 표시한 시스템 지도를 작성한다.",
+      "lesson": {
+        "explanation": "클라이언트·서버·DB·외부 서비스는 장애가 다르게 나타납니다. 각 구성 요소의 소유자와 데이터를 그립니다.",
+        "task": "화면에서 주문 생성까지 요청 경로와 자료가 저장되는 위치를 도식화합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "운영 지도를 만들 때 요청이 브라우저·서버·DB를 거치는 길과 실패 지점을 표시합니다. 어디에 무엇이 저장되는지 알아야 장애를 찾을 수 있습니다.",
+        "walkthrough": [
+          "주문 생성 버튼부터 DB 저장까지 화살표 그리기",
+          "각 지점의 로그와 소유자 표시하기",
+          "저장 실패 시 사용자 화면을 정하기"
+        ],
+        "pitfall": "화면에서 성공을 띄운 시점과 DB 저장 완료 시점이 다르면 자료를 잃을 수 있습니다.",
+        "mastery": "세 구성 요소의 책임과 장애 시 확인 순서를 설명합니다.",
+        "deliverable": "화면·서버·저장소 소유자를 표시한 시스템 지도를 작성한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 3",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w03():\n    nodes = {\"browser\": [\"api\"], \"api\": [\"db\"], \"db\": []}\n    assert nodes[\"browser\"] == [\"api\"] and nodes[\"api\"] == [\"db\"]",
+          "expected": "WEEK 03: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 주문 생성 버튼부터 DB 저장까지 화살표 그리기 결과를 예상해 보세요. 실행 후 저장 실패 시 사용자 화면을 정하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "화면에서 성공을 띄운 시점과 DB 저장 완료 시점이 다르면 자료를 잃을 수 있습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "브라우저·API·DB의 의존성을 그리면 DB 장애가 화면에 어떻게 보이는지 추적할 수 있습니다. 각 화살표에 요청과 실패 시 동작을 적어 보세요. 이번 주의 문제는 ‘화면·서버·저장소 소유자를 표시한 시스템 지도를 작성한다.’입니다. 먼저 입력과 결과를 구분하세요. 운영 지도를 만들 때 요청이 브라우저·서버·DB를 거치는 길과 실패 지점을 표시합니다. 어디에 무엇이 저장되는지 알아야 장애를 찾을 수 있습니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 화면에서 성공을 띄운 시점과 DB 저장 완료 시점이 다르면 자료를 잃을 수 있습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘세 구성 요소의 책임과 장애 시 확인 순서를 설명합니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "개발과 운영 환경 분리",
+      "outcome": "샘플 설정과 운영 설정 목록을 분리하고 미리보기에서 가짜 주문 한 건을 저장한다.",
+      "lesson": {
+        "explanation": "테스트 주문이 운영 매출에 섞이지 않도록 환경과 계정을 분리합니다. 비밀키도 환경별로 다르게 관리합니다.",
+        "task": "개발·미리보기·운영의 주소, DB, API 키 보관 장소를 표로 적습니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "개발·미리보기·운영은 서로 다른 자료와 비밀값을 써야 합니다. 실습용 데이터가 실제 사용자 자료와 섞이지 않게 경계를 그립니다.",
+        "walkthrough": [
+          "환경별 주소·DB·키·접근자 표 작성하기",
+          "미리보기에서 운영 DB 접근이 안 되는지 확인하기",
+          "키 보관 위치 기록하기"
+        ],
+        "pitfall": "운영 키를 로컬 파일이나 저장소에 복사하면 유출 위험이 생깁니다.",
+        "mastery": "각 환경의 데이터와 접근 범위가 분리되어 있습니다.",
+        "deliverable": "샘플 설정과 운영 설정 목록을 분리하고 미리보기에서 가짜 주문 한 건을 저장한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 4",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w04():\n    settings = {\"dev\": {\"db\": \"dev.sqlite3\"}, \"prod\": {\"db\": \"prod.sqlite3\"}}\n    assert settings[\"dev\"][\"db\"] != settings[\"prod\"][\"db\"]",
+          "expected": "WEEK 04: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 환경별 주소·DB·키·접근자 표 작성하기 결과를 예상해 보세요. 실행 후 키 보관 위치 기록하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "운영 키를 로컬 파일이나 저장소에 복사하면 유출 위험이 생깁니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "개발과 운영이 같은 DB 파일을 사용하면 연습 데이터가 실제 고객 기록을 훼손할 수 있습니다. 서로 다른 경로와 권한으로 분리하고 배포 과정에서 연결 대상을 확인합니다. 이번 주의 문제는 ‘샘플 설정과 운영 설정 목록을 분리하고 미리보기에서 가짜 주문 한 건을 저장한다.’입니다. 먼저 입력과 결과를 구분하세요. 개발·미리보기·운영은 서로 다른 자료와 비밀값을 써야 합니다. 실습용 데이터가 실제 사용자 자료와 섞이지 않게 경계를 그립니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 운영 키를 로컬 파일이나 저장소에 복사하면 유출 위험이 생깁니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘각 환경의 데이터와 접근 범위가 분리되어 있습니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "Git과 버전 추적",
+      "outcome": "주문 화면 문구를 바꾸고 해당 변경을 되돌린 커밋을 남긴다.",
+      "lesson": {
+        "explanation": "운영 변경은 커밋 단위로 추적해야 원인을 찾고 특정 버전으로 되돌릴 수 있습니다.",
+        "task": "주문 화면 문구 한 곳을 바꾸고 커밋 ID와 이전 내용을 기록합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "버전 추적은 어떤 변경이 장애를 만들었는지 찾아내는 출발점입니다. 작업을 작은 커밋으로 나누고 배포 버전과 연결합니다.",
+        "walkthrough": [
+          "문구 하나 변경 후 커밋하기",
+          "git diff와 log로 변경 찾기",
+          "이전 버전의 문구 복원하기"
+        ],
+        "pitfall": "한 커밋에 코드·비밀값·DB 파일을 넣으면 변경 영향과 유출을 구분하기 어렵습니다.",
+        "mastery": "실행 중인 버전을 커밋 ID로 확인하고 해당 변경을 되돌립니다.",
+        "deliverable": "주문 화면 문구를 바꾸고 해당 변경을 되돌린 커밋을 남긴다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 5",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w05():\n    before = {\"timeout\": 3}; after = {**before, \"timeout\": 5}\n    assert before[\"timeout\"] == 3 and after[\"timeout\"] == 5\n    assert hashlib.sha256(repr(before).encode()).digest() != hashlib.sha256(repr(after).encode()).digest()",
+          "expected": "WEEK 05: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 문구 하나 변경 후 커밋하기 결과를 예상해 보세요. 실행 후 이전 버전의 문구 복원하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "한 커밋에 코드·비밀값·DB 파일을 넣으면 변경 영향과 유출을 구분하기 어렵습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "변경 전후를 비교할 수 있어야 원인을 찾습니다. 설정의 해시는 차이를 알려 주지만 변경 이유와 승인자를 설명하지는 못합니다. Git 기록을 함께 남깁니다. 이번 주의 문제는 ‘주문 화면 문구를 바꾸고 해당 변경을 되돌린 커밋을 남긴다.’입니다. 먼저 입력과 결과를 구분하세요. 버전 추적은 어떤 변경이 장애를 만들었는지 찾아내는 출발점입니다. 작업을 작은 커밋으로 나누고 배포 버전과 연결합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 한 커밋에 코드·비밀값·DB 파일을 넣으면 변경 영향과 유출을 구분하기 어렵습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘실행 중인 버전을 커밋 ID로 확인하고 해당 변경을 되돌립니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "SQL로 주문 검산",
+      "outcome": "매장별 건수·총액을 조회하고 원본 거래 목록과 대조한다.",
+      "lesson": {
+        "explanation": "매장별 건수와 금액의 집계 SQL은 로그인한 매장 조건을 포함해야 합니다. 합계와 원본 일부를 대조합니다.",
+        "task": "매장 두 곳의 원본 주문 5건에서 매장별 합계를 조회합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "SQL 검산은 원본 건수·총액을 화면과 대조합니다. 매장 필터를 빠뜨린 집계는 다른 매장 자료를 섞을 수 있습니다.",
+        "walkthrough": [
+          "두 매장 주문 5건 만들기",
+          "매장별 COUNT·SUM 실행하기",
+          "화면 숫자와 쿼리 결과 비교하기"
+        ],
+        "pitfall": "NULL·취소 주문을 합계에 넣는지 빼는지 기준을 정하지 않으면 수치가 흔들립니다.",
+        "mastery": "매장별 건수·금액이 원본과 맞고 교차 조회가 차단됩니다.",
+        "deliverable": "매장별 건수·총액을 조회하고 원본 거래 목록과 대조한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 6",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w06():\n    db = sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE orders(store TEXT, total INT)\")\n    db.executemany(\"INSERT INTO orders VALUES(?,?)\", [(\"A\",100),(\"A\",200),(\"B\",999)])\n    assert db.execute(\"SELECT SUM(total) FROM orders WHERE store=?\", (\"A\",)).fetchone()[0] == 300\n    db.close()",
+          "expected": "WEEK 06: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 두 매장 주문 5건 만들기 결과를 예상해 보세요. 실행 후 화면 숫자와 쿼리 결과 비교하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "NULL·취소 주문을 합계에 넣는지 빼는지 기준을 정하지 않으면 수치가 흔들립니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "매장 A의 합계를 구할 때 매장 B의 주문이 섞이면 운영 지표가 틀립니다. SQL의 WHERE 매개변수를 통해 범위를 제한하고 반대 매장 행이 포함되지 않는지 시험합니다. 이번 주의 문제는 ‘매장별 건수·총액을 조회하고 원본 거래 목록과 대조한다.’입니다. 먼저 입력과 결과를 구분하세요. SQL 검산은 원본 건수·총액을 화면과 대조합니다. 매장 필터를 빠뜨린 집계는 다른 매장 자료를 섞을 수 있습니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. NULL·취소 주문을 합계에 넣는지 빼는지 기준을 정하지 않으면 수치가 흔들립니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘매장별 건수·금액이 원본과 맞고 교차 조회가 차단됩니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "데이터 구조 변경 연습",
+      "outcome": "선택 필드를 추가한 DB를 구버전과 신버전 코드로 함께 읽는다.",
+      "lesson": {
+        "explanation": "DB 구조 변경은 구버전 코드와의 호환성을 고려합니다. 새 필드를 먼저 선택 사항으로 추가하고 점진적으로 전환합니다.",
+        "task": "새 메모 필드가 없는 이전 주문과 새 주문을 모두 읽을 수 있는지 확인합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "DB 구조 변경은 이전 데이터가 남아 있는 상태에서 진행됩니다. 새 필드는 기본값·NULL 허용·백필 순서를 정해 읽기 실패를 피합니다.",
+        "walkthrough": [
+          "주문 메모 필드 추가 계획 작성하기",
+          "기존 주문과 신규 주문 모두 읽기",
+          "되돌릴 때 자료 손실 범위 기록하기"
+        ],
+        "pitfall": "필수 컬럼을 즉시 강제하면 구버전 앱이나 기존 행이 실패합니다.",
+        "mastery": "구버전/신버전 자료의 읽기와 롤백 조건이 확인됩니다.",
+        "deliverable": "선택 필드를 추가한 DB를 구버전과 신버전 코드로 함께 읽는다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 7",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w07():\n    db=sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE users(id INT PRIMARY KEY)\")\n    db.execute(\"INSERT INTO users VALUES(1)\"); db.execute(\"ALTER TABLE users ADD COLUMN status TEXT DEFAULT 'active'\")\n    assert db.execute(\"SELECT status FROM users\").fetchone()[0] == \"active\"\n    db.close()",
+          "expected": "WEEK 07: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 주문 메모 필드 추가 계획 작성하기 결과를 예상해 보세요. 실행 후 되돌릴 때 자료 손실 범위 기록하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "필수 컬럼을 즉시 강제하면 구버전 앱이나 기존 행이 실패합니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "스키마 변경은 오래된 행에도 적용됩니다. 새 필드에 안전한 기본값을 주고 변경 전 데이터를 조회해 읽기 가능 상태가 유지되는지 확인합니다. 이번 주의 문제는 ‘선택 필드를 추가한 DB를 구버전과 신버전 코드로 함께 읽는다.’입니다. 먼저 입력과 결과를 구분하세요. DB 구조 변경은 이전 데이터가 남아 있는 상태에서 진행됩니다. 새 필드는 기본값·NULL 허용·백필 순서를 정해 읽기 실패를 피합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 필수 컬럼을 즉시 강제하면 구버전 앱이나 기존 행이 실패합니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘구버전/신버전 자료의 읽기와 롤백 조건이 확인됩니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "접근 권한 회귀 검사",
+      "outcome": "매장·역할별 허용 동작표를 테스트로 만들고 일반 직원의 정산 변경 거부를 확인한다.",
+      "lesson": {
+        "explanation": "역할별 허용 동작표는 회귀 테스트로 고정합니다. 관리자 화면을 감추는 것만으로 서버 권한은 지켜지지 않습니다.",
+        "task": "직원과 관리자로 정산 변경 요청을 보내 허용·거절 응답을 비교합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "권한 회귀 테스트는 새 배포에서 이전의 접근 제한이 계속 지켜지는지 검사합니다. 특히 관리자 기능은 브라우저에서 숨기기보다 서버에서 막습니다.",
+        "walkthrough": [
+          "직원과 관리자의 정산 수정 요청 작성하기",
+          "API 직접 호출로 403/성공 비교하기",
+          "기존 테스트를 릴리스 검사에 넣기"
+        ],
+        "pitfall": "화면의 버튼 유무만 확인하면 API 우회를 발견하지 못합니다.",
+        "mastery": "타 권한 변경은 실패하고 운영자가 허용 범위만 수행합니다.",
+        "deliverable": "매장·역할별 허용 동작표를 테스트로 만들고 일반 직원의 정산 변경 거부를 확인한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 8",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w08():\n    records = [{\"store\": \"A\", \"id\": 1}, {\"store\": \"B\", \"id\": 2}]\n    get = lambda store: [r for r in records if r[\"store\"] == store]\n    assert get(\"A\") == [records[0]] and records[1] not in get(\"A\")",
+          "expected": "WEEK 08: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 직원과 관리자의 정산 수정 요청 작성하기 결과를 예상해 보세요. 실행 후 기존 테스트를 릴리스 검사에 넣기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "화면의 버튼 유무만 확인하면 API 우회를 발견하지 못합니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "권한 회귀 검사는 자기 자료가 보이는지만으로 끝나지 않습니다. 다른 매장 자료가 실제로 응답에서 빠지는지 부정 테스트를 넣어야 합니다. 이번 주의 문제는 ‘매장·역할별 허용 동작표를 테스트로 만들고 일반 직원의 정산 변경 거부를 확인한다.’입니다. 먼저 입력과 결과를 구분하세요. 권한 회귀 테스트는 새 배포에서 이전의 접근 제한이 계속 지켜지는지 검사합니다. 특히 관리자 기능은 브라우저에서 숨기기보다 서버에서 막습니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 화면의 버튼 유무만 확인하면 API 우회를 발견하지 못합니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘타 권한 변경은 실패하고 운영자가 허용 범위만 수행합니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "로그와 요청 묶기",
+      "outcome": "샘플 요청 번호 하나로 화면·서버의 사건을 시간순으로 연결한다.",
+      "lesson": {
+        "explanation": "요청 번호를 화면·서버 기록에 함께 담으면 한 사용자 행동을 시간순으로 추적할 수 있습니다.",
+        "task": "한 요청 ID로 시작 시간·오류 지점·최종 응답을 연결합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "요청 ID는 여러 로그에서 한 사용자의 요청을 추적하는 열쇠입니다. 시작·DB·응답 로그를 같은 ID로 묶되 개인 정보는 최소화합니다.",
+        "walkthrough": [
+          "샘플 요청 ID 만들기",
+          "단계별 시간·결과 연결하기",
+          "실패 지점과 사용자 메시지 적기"
+        ],
+        "pitfall": "비밀번호나 주문 원문을 로그에 남기면 장애 조사 자료가 유출 지점이 됩니다.",
+        "mastery": "한 ID로 전체 경로를 재구성하고 민감 정보는 없습니다.",
+        "deliverable": "샘플 요청 번호 하나로 화면·서버의 사건을 시간순으로 연결한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 9",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w09():\n    logs = [{\"trace\": \"t1\", \"stage\": \"api\"}, {\"trace\": \"t1\", \"stage\": \"db\"}, {\"trace\": \"t2\", \"stage\": \"api\"}]\n    assert [r[\"stage\"] for r in logs if r[\"trace\"] == \"t1\"] == [\"api\", \"db\"]",
+          "expected": "WEEK 09: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 샘플 요청 ID 만들기 결과를 예상해 보세요. 실행 후 실패 지점과 사용자 메시지 적기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "비밀번호나 주문 원문을 로그에 남기면 장애 조사 자료가 유출 지점이 됩니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "요청 ID를 모든 단계의 로그에 실으면 API 오류에서 DB 처리까지 한 흐름으로 볼 수 있습니다. 요청 ID가 없는 로그는 같은 시각의 다른 사용자를 섞을 위험이 있습니다. 이번 주의 문제는 ‘샘플 요청 번호 하나로 화면·서버의 사건을 시간순으로 연결한다.’입니다. 먼저 입력과 결과를 구분하세요. 요청 ID는 여러 로그에서 한 사용자의 요청을 추적하는 열쇠입니다. 시작·DB·응답 로그를 같은 ID로 묶되 개인 정보는 최소화합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 비밀번호나 주문 원문을 로그에 남기면 장애 조사 자료가 유출 지점이 됩니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘한 ID로 전체 경로를 재구성하고 민감 정보는 없습니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "관측 지표 정하기",
+      "outcome": "조회 지연, 저장 실패, 처리량의 기준선을 정하고 하루 측정표를 만든다.",
+      "lesson": {
+        "explanation": "응답 시간, 실패율, 처리량의 평소 기준값을 먼저 알아야 장애를 알아볼 수 있습니다.",
+        "task": "하루 세 시간대의 응답 시간을 재고 평소 범위를 적습니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "평균 지연만 보면 일부 사용자가 매우 느린 문제를 놓칩니다. 정상 기준을 만든 뒤 상위 지연과 오류율을 같이 관측합니다.",
+        "walkthrough": [
+          "세 시간대 응답 10개씩 재기",
+          "중앙값과 느린 상위값 비교하기",
+          "알림 임계값과 관측 기간 정하기"
+        ],
+        "pitfall": "임계값을 너무 낮추면 경보가 반복되어 무시됩니다.",
+        "mastery": "정상 범위와 초과 시 조치가 수치로 정해져 있습니다.",
+        "deliverable": "조회 지연, 저장 실패, 처리량의 기준선을 정하고 하루 측정표를 만든다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 10",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w10():\n    responses = [100, 140, 190, 900]\n    assert sorted(responses)[int(.75 * len(responses))] == 900\n    assert max(responses) > 500  # 평균만 보면 느린 요청을 숨긴다.",
+          "expected": "WEEK 10: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 세 시간대 응답 10개씩 재기 결과를 예상해 보세요. 실행 후 알림 임계값과 관측 기간 정하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "임계값을 너무 낮추면 경보가 반복되어 무시됩니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "평균 응답 시간은 가장 느린 사용자의 경험을 감춥니다. 표본을 정렬해 상위 구간을 보고 오류율과 함께 임계값을 정합니다. 작은 표본의 백분위는 과대해석하지 않습니다. 이번 주의 문제는 ‘조회 지연, 저장 실패, 처리량의 기준선을 정하고 하루 측정표를 만든다.’입니다. 먼저 입력과 결과를 구분하세요. 평균 지연만 보면 일부 사용자가 매우 느린 문제를 놓칩니다. 정상 기준을 만든 뒤 상위 지연과 오류율을 같이 관측합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 임계값을 너무 낮추면 경보가 반복되어 무시됩니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘정상 범위와 초과 시 조치가 수치로 정해져 있습니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "알림과 인수인계",
+      "outcome": "연습 장애 알림에 복구 기준과 담당자 연락 절차를 연결한다.",
+      "lesson": {
+        "explanation": "알림은 단순 숫자보다 업무 영향을 알려야 합니다. 담당자와 종료 기준을 함께 설정합니다.",
+        "task": "저장 실패가 연속될 때의 알림 문구와 인수인계 대상을 작성합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "알림은 영향 범위, 시작 시각, 담당자, 조치를 알려야 합니다. 같은 장애의 알림을 묶고 해결 확인 후 종료합니다.",
+        "walkthrough": [
+          "연속 저장 실패를 가정해 알림 문구 작성하기",
+          "담당자·대체 업무·종료 기준 정하기",
+          "중복 알림 정책 확인하기"
+        ],
+        "pitfall": "‘에러 발생’만으로는 담당자가 우선순위를 결정할 수 없습니다.",
+        "mastery": "받은 사람이 서비스 영향과 다음 행동을 즉시 알 수 있습니다.",
+        "deliverable": "연습 장애 알림에 복구 기준과 담당자 연락 절차를 연결한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 11",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w11():\n    failed = 3; total = 100\n    def alert(rate): return rate > .02\n    assert alert(failed / total) and not alert(1 / total)",
+          "expected": "WEEK 11: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 연속 저장 실패를 가정해 알림 문구 작성하기 결과를 예상해 보세요. 실행 후 중복 알림 정책 확인하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "‘에러 발생’만으로는 담당자가 우선순위를 결정할 수 없습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "알림은 실패 한 건이 아니라 대응이 필요한 비율과 시간을 기준으로 해야 합니다. 기준을 넘으면 담당자와 실행할 첫 조치를 함께 표시해 경보 피로를 줄입니다. 이번 주의 문제는 ‘연습 장애 알림에 복구 기준과 담당자 연락 절차를 연결한다.’입니다. 먼저 입력과 결과를 구분하세요. 알림은 영향 범위, 시작 시각, 담당자, 조치를 알려야 합니다. 같은 장애의 알림을 묶고 해결 확인 후 종료합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. ‘에러 발생’만으로는 담당자가 우선순위를 결정할 수 없습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘받은 사람이 서비스 영향과 다음 행동을 즉시 알 수 있습니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "첫 장애 대응 리허설",
+      "outcome": "읽기만 가능한 연습 DB에서 저장 실패를 발견하고 복구 시간을 기록한다.",
+      "lesson": {
+        "explanation": "장애 대응은 재현→영향 범위→완화→복구→사후 기록 순서로 진행합니다. 복원 전 원본을 보호합니다.",
+        "task": "연습 DB의 저장 실패를 조사하고 정상 복구까지 시간을 측정합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "장애 대응은 감지→영향 축소→원인 조사→복구→재발 방지로 진행합니다. 연습 환경에서 시간을 재고 각 단계의 담당자를 명시합니다.",
+        "walkthrough": [
+          "시험 DB의 저장 실패 만들기",
+          "로그와 최근 변경으로 원인 좁히기",
+          "복구 뒤 같은 주문 입력 재시험하기"
+        ],
+        "pitfall": "원인 추측에만 시간을 쓰다가 서비스 복구가 늦어지지 않도록 합니다.",
+        "mastery": "감지·복구 시각과 재발 방지 작업이 기록됩니다.",
+        "deliverable": "읽기만 가능한 연습 DB에서 저장 실패를 발견하고 복구 시간을 기록한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 12",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w12():\n    timeline = [(\"10:00\", \"오류 감지\"), (\"10:03\", \"변경 중지\"), (\"10:08\", \"복구\")]\n    assert len(timeline) == 3 and timeline[-1][1] == \"복구\"",
+          "expected": "WEEK 12: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 시험 DB의 저장 실패 만들기 결과를 예상해 보세요. 실행 후 복구 뒤 같은 주문 입력 재시험하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "원인 추측에만 시간을 쓰다가 서비스 복구가 늦어지지 않도록 합니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "장애 기록의 핵심은 감지·중단·복구의 순서와 시각입니다. 사후에는 누가 무엇을 바꿨는지 검증할 수 있어야 같은 장애를 줄일 수 있습니다. 이번 주의 문제는 ‘읽기만 가능한 연습 DB에서 저장 실패를 발견하고 복구 시간을 기록한다.’입니다. 먼저 입력과 결과를 구분하세요. 장애 대응은 감지→영향 축소→원인 조사→복구→재발 방지로 진행합니다. 연습 환경에서 시간을 재고 각 단계의 담당자를 명시합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 원인 추측에만 시간을 쓰다가 서비스 복구가 늦어지지 않도록 합니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘감지·복구 시각과 재발 방지 작업이 기록됩니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "보존 기간과 백업 주기",
+      "outcome": "허용 가능한 주문 손실 시간에 맞춰 백업 주기와 보존 기간을 결정한다.",
+      "lesson": {
+        "explanation": "백업 주기는 허용 가능한 데이터 손실 시간에 의해 정합니다. 보존 기간은 비용·복구 요구와 함께 결정합니다.",
+        "task": "시간당 주문 20건 상황에서 최대 손실 허용 건수로 주기를 계산합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "백업 주기는 얼마나 많은 자료를 잃어도 되는지(RPO)와 얼마나 오래 멈춰도 되는지(RTO)에서 결정합니다. 백업 성공 알림과 복구 실험을 구분합니다.",
+        "walkthrough": [
+          "시간당 주문 20건에서 5건 손실 허용일 때 주기 계산하기",
+          "저장 위치와 보존 기간 적기",
+          "복구 소요 시간 측정하기"
+        ],
+        "pitfall": "백업 파일이 존재한다는 사실만으로 복원이 가능하다고 믿지 마세요.",
+        "mastery": "허용 손실·복구 시간과 실제 측정 결과를 비교합니다.",
+        "deliverable": "허용 가능한 주문 손실 시간에 맞춰 백업 주기와 보존 기간을 결정한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 13",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w13():\n    files = [(\"a\", 2), (\"b\", 31)]  # 일 단위 백업 나이\n    assert [name for name, age in files if age > 30] == [\"b\"]",
+          "expected": "WEEK 13: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 시간당 주문 20건에서 5건 손실 허용일 때 주기 계산하기 결과를 예상해 보세요. 실행 후 복구 소요 시간 측정하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "백업 파일이 존재한다는 사실만으로 복원이 가능하다고 믿지 마세요.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "백업이 너무 오래되면 복원해도 최근 주문이 사라집니다. 허용 데이터 손실 시간을 먼저 정하고 보존 기간·백업 주기를 이 기준과 비교합니다. 이번 주의 문제는 ‘허용 가능한 주문 손실 시간에 맞춰 백업 주기와 보존 기간을 결정한다.’입니다. 먼저 입력과 결과를 구분하세요. 백업 주기는 얼마나 많은 자료를 잃어도 되는지(RPO)와 얼마나 오래 멈춰도 되는지(RTO)에서 결정합니다. 백업 성공 알림과 복구 실험을 구분합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 백업 파일이 존재한다는 사실만으로 복원이 가능하다고 믿지 마세요. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘허용 손실·복구 시간과 실제 측정 결과를 비교합니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "운영 공간 밖에서 복구",
+      "outcome": "연습 환경에서 백업을 복원해 마지막 주문과 총액을 대조하고 걸린 시간을 측정한다.",
+      "lesson": {
+        "explanation": "백업 파일 존재와 복원 성공은 다릅니다. 다른 환경에서 실제 복원하고 마지막 주문을 검산합니다.",
+        "task": "샘플 백업을 별도 환경에 열어 건수·총액·마지막 주문을 비교합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "복원은 운영 공간과 다른 곳에서 연습해야 원본을 지키면서 손상 여부를 확인할 수 있습니다. 건수·총액·마지막 기록으로 무결성을 검사합니다.",
+        "walkthrough": [
+          "별도 테스트 DB에 백업 복원하기",
+          "주문 수·금액·최신 번호 비교하기",
+          "접근 권한과 비밀값 처리 기록하기"
+        ],
+        "pitfall": "복원 시험을 운영 DB에 직접 수행하면 현재 자료를 덮을 수 있습니다.",
+        "mastery": "샘플 백업에서 기대 수치가 나오고 운영 자료는 변경되지 않습니다.",
+        "deliverable": "연습 환경에서 백업을 복원해 마지막 주문과 총액을 대조하고 걸린 시간을 측정한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 14",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w14():\n    with tempfile.TemporaryDirectory() as root:\n        src = Path(root)/\"original.sqlite\"; dst = Path(root)/\"restore.sqlite\"\n        db = sqlite3.connect(src); db.execute(\"CREATE TABLE x(n INT)\"); db.execute(\"INSERT INTO x VALUES(7)\"); db.commit()\n        with sqlite3.connect(dst) as restored: db.backup(restored)\n        db.close()\n        assert sqlite3.connect(dst).execute(\"SELECT n FROM x\").fetchone()[0] == 7",
+          "expected": "WEEK 14: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 별도 테스트 DB에 백업 복원하기 결과를 예상해 보세요. 실행 후 접근 권한과 비밀값 처리 기록하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "복원 시험을 운영 DB에 직접 수행하면 현재 자료를 덮을 수 있습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "복구 리허설은 운영 DB가 아닌 별도 파일에서 해야 합니다. SQLite 백업 API로 복사한 뒤 실제 데이터를 조회해 복원 성공을 확인합니다. 이번 주의 문제는 ‘연습 환경에서 백업을 복원해 마지막 주문과 총액을 대조하고 걸린 시간을 측정한다.’입니다. 먼저 입력과 결과를 구분하세요. 복원은 운영 공간과 다른 곳에서 연습해야 원본을 지키면서 손상 여부를 확인할 수 있습니다. 건수·총액·마지막 기록으로 무결성을 검사합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 복원 시험을 운영 DB에 직접 수행하면 현재 자료를 덮을 수 있습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘샘플 백업에서 기대 수치가 나오고 운영 자료는 변경되지 않습니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "지연과 재시도 설계",
+      "outcome": "응답이 늦은 샘플 주문을 두 번 보내 주문이 한 번만 반영되는지 확인한다.",
+      "lesson": {
+        "explanation": "늦은 응답에 재시도하면 중복 저장될 수 있습니다. 요청 식별자와 트랜잭션으로 결과를 하나로 유지합니다.",
+        "task": "같은 요청 ID를 두 번 보내 최종 주문 수를 확인합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "재시도 요청에는 동일한 작업 ID를 붙여 한 번만 확정되게 합니다. 네트워크 응답이 끊겨도 서버 작업은 이미 완료됐을 수 있습니다.",
+        "walkthrough": [
+          "주문 요청 ID 하나를 두 번 보내기",
+          "서버의 고유 제약/처리 상태 확인하기",
+          "두 응답과 최종 주문 수 비교하기"
+        ],
+        "pitfall": "클라이언트가 응답을 못 받았다고 바로 새 주문 ID로 다시 보내면 중복됩니다.",
+        "mastery": "두 요청으로 확정 주문은 하나입니다.",
+        "deliverable": "응답이 늦은 샘플 주문을 두 번 보내 주문이 한 번만 반영되는지 확인한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 15",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w15():\n    attempts = 0\n    def call():\n        nonlocal attempts\n        attempts += 1\n        if attempts == 1: raise TimeoutError()\n        return \"ok\"\n    try: call()\n    except TimeoutError: result = call()\n    assert result == \"ok\" and attempts == 2",
+          "expected": "WEEK 15: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 주문 요청 ID 하나를 두 번 보내기 결과를 예상해 보세요. 실행 후 두 응답과 최종 주문 수 비교하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "클라이언트가 응답을 못 받았다고 바로 새 주문 ID로 다시 보내면 중복됩니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "재시도는 일시적인 네트워크 실패에만 제한합니다. 이미 처리한 쓰기 요청의 응답이 끊긴 경우에는 요청 ID와 멱등성 없이 재시도하면 중복 주문이 생깁니다. 이번 주의 문제는 ‘응답이 늦은 샘플 주문을 두 번 보내 주문이 한 번만 반영되는지 확인한다.’입니다. 먼저 입력과 결과를 구분하세요. 재시도 요청에는 동일한 작업 ID를 붙여 한 번만 확정되게 합니다. 네트워크 응답이 끊겨도 서버 작업은 이미 완료됐을 수 있습니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 클라이언트가 응답을 못 받았다고 바로 새 주문 ID로 다시 보내면 중복됩니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘두 요청으로 확정 주문은 하나입니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "사용량과 비용 예측",
+      "outcome": "세 가지 방문량 시나리오별 서버·저장·AI 호출 비용표와 예산 경보를 만든다.",
+      "lesson": {
+        "explanation": "운영 비용은 사용자 수·저장량·AI 호출량의 세 시나리오로 계산하고 예산 한도에 알림을 둡니다.",
+        "task": "적음·보통·급증 시나리오의 월간 호출량과 총비용을 비교합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "비용은 평균 이용량뿐 아니라 급증과 재시도에 대비합니다. 호출 수·저장 용량·네트워크 전송·AI 사용량을 분리해야 원인을 찾습니다.",
+        "walkthrough": [
+          "10·100·1000명 이용 시 요청량 계산하기",
+          "단가와 월 상한 표 작성하기",
+          "초과 시 기능 제한 안내 정하기"
+        ],
+        "pitfall": "무료 구간만 보고 사용량 증가 비용을 0으로 잡으면 운영 결정을 못 합니다.",
+        "mastery": "최악 사용량의 최대 비용과 중단 기준이 보입니다.",
+        "deliverable": "세 가지 방문량 시나리오별 서버·저장·AI 호출 비용표와 예산 경보를 만든다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 16",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w16():\n    requests=1200; price_per_1000=0.2\n    budget=requests/1000*price_per_1000\n    assert round(budget, 2) == .24 and budget < 1",
+          "expected": "WEEK 16: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 10·100·1000명 이용 시 요청량 계산하기 결과를 예상해 보세요. 실행 후 초과 시 기능 제한 안내 정하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "무료 구간만 보고 사용량 증가 비용을 0으로 잡으면 운영 결정을 못 합니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "사용량에 단가를 곱해 비용 상한을 예측합니다. 실제 청구에는 모델별 토큰, 저장, 네트워크 비용 등이 추가될 수 있으므로 이 숫자는 단일 단가 연습입니다. 이번 주의 문제는 ‘세 가지 방문량 시나리오별 서버·저장·AI 호출 비용표와 예산 경보를 만든다.’입니다. 먼저 입력과 결과를 구분하세요. 비용은 평균 이용량뿐 아니라 급증과 재시도에 대비합니다. 호출 수·저장 용량·네트워크 전송·AI 사용량을 분리해야 원인을 찾습니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 무료 구간만 보고 사용량 증가 비용을 0으로 잡으면 운영 결정을 못 합니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘최악 사용량의 최대 비용과 중단 기준이 보입니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "컨테이너로 환경 고정",
+      "outcome": "Docker로 같은 버전을 두 번 실행해 기본 주문 확인 결과가 같은지 기록한다.",
+      "lesson": {
+        "explanation": "컨테이너는 실행 환경과 의존성 버전을 묶습니다. 데이터는 컨테이너 밖의 영속 저장소에 두어야 합니다.",
+        "task": "같은 이미지 두 번 실행 후 앱 버전과 주문 결과가 같은지 기록합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "이미지는 실행 환경을 고정하고 볼륨은 DB를 보존합니다. 재시작 테스트와 버전 표시를 통해 같은 이미지가 같은 코드인지 확인합니다.",
+        "walkthrough": [
+          "Docker 이미지 빌드 명령과 버전 기록하기",
+          "동일 이미지 두 번 실행하기",
+          "주문 자료가 볼륨에 남는지 확인하기"
+        ],
+        "pitfall": "DB를 컨테이너 내부 임시 공간에 두면 교체 때 사라질 수 있습니다.",
+        "mastery": "이미지 버전과 자료 보존 방식이 재현됩니다.",
+        "deliverable": "Docker로 같은 버전을 두 번 실행해 기본 주문 확인 결과가 같은지 기록한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 17",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w17():\n    config = {\"python\": \"3.12\", \"app\": \"devlab\", \"port\": 8000}\n    assert json.loads(json.dumps(config)) == config\n    assert config[\"port\"] != 0",
+          "expected": "WEEK 17: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 Docker 이미지 빌드 명령과 버전 기록하기 결과를 예상해 보세요. 실행 후 주문 자료가 볼륨에 남는지 확인하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "DB를 컨테이너 내부 임시 공간에 두면 교체 때 사라질 수 있습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "컨테이너 설정은 실행 버전과 포트를 명시해 재현성을 높입니다. 환경 변수의 비밀값을 이미지 안에 굽지 않고, 볼륨이 사라져도 복구할 백업을 따로 둡니다. 이번 주의 문제는 ‘Docker로 같은 버전을 두 번 실행해 기본 주문 확인 결과가 같은지 기록한다.’입니다. 먼저 입력과 결과를 구분하세요. 이미지는 실행 환경을 고정하고 볼륨은 DB를 보존합니다. 재시작 테스트와 버전 표시를 통해 같은 이미지가 같은 코드인지 확인합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. DB를 컨테이너 내부 임시 공간에 두면 교체 때 사라질 수 있습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘이미지 버전과 자료 보존 방식이 재현됩니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "클라우드 자원 지도",
+      "outcome": "컴퓨팅·파일·DB·권한을 AWS 자원에 대응시키고 예시 견적으로 월 비용을 계산한다.",
+      "lesson": {
+        "explanation": "클라우드 컴퓨팅, 파일 저장, DB, 권한은 서로 다른 자원입니다. 필요 최소 권한과 예상 비용을 설계합니다.",
+        "task": "EC2·S3·RDS·IAM 각각에 담당 역할, 접근 범위, 월 비용을 대응시킵니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "클라우드 자원은 계산·저장·DB·권한의 역할이 다릅니다. 실제 계정을 만들기 전에 모의 설계로 최소 권한과 비용을 검토합니다.",
+        "walkthrough": [
+          "EC2/S3/RDS/IAM의 역할 대응하기",
+          "각 자원의 접근 주체와 월 비용 추정하기",
+          "삭제·백업 책임 쓰기"
+        ],
+        "pitfall": "관리자 권한의 단일 키를 모든 서비스에 배포하지 마세요.",
+        "mastery": "자료 흐름과 권한·비용이 도면에 표시됩니다.",
+        "deliverable": "컴퓨팅·파일·DB·권한을 AWS 자원에 대응시키고 예시 견적으로 월 비용을 계산한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 18",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w18():\n    resources = {\"app\": [\"volume\", \"database\"], \"volume\": [], \"database\": []}\n    assert set(resources[\"app\"]) == {\"volume\", \"database\"}\n    assert \"volume\" not in resources[\"database\"]",
+          "expected": "WEEK 18: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 EC2/S3/RDS/IAM의 역할 대응하기 결과를 예상해 보세요. 실행 후 삭제·백업 책임 쓰기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "관리자 권한의 단일 키를 모든 서비스에 배포하지 마세요.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "앱이 저장소와 DB를 의존한다면 각 자원의 소유·접근·복구 경로를 그려야 합니다. 로컬 자원 지도는 실제 클라우드 IAM과 장애 경계를 대체하지 않습니다. 이번 주의 문제는 ‘컴퓨팅·파일·DB·권한을 AWS 자원에 대응시키고 예시 견적으로 월 비용을 계산한다.’입니다. 먼저 입력과 결과를 구분하세요. 클라우드 자원은 계산·저장·DB·권한의 역할이 다릅니다. 실제 계정을 만들기 전에 모의 설계로 최소 권한과 비용을 검토합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 관리자 권한의 단일 키를 모든 서비스에 배포하지 마세요. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘자료 흐름과 권한·비용이 도면에 표시됩니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "검사와 배포 자동화",
+      "outcome": "CI에서 권한 검사가 통과한 버전만 배포 후보로 묶도록 설정한다.",
+      "lesson": {
+        "explanation": "CI/CD는 테스트 통과 결과와 배포 후보를 연결합니다. 실패한 테스트가 공개 버전까지 이어지지 않게 합니다.",
+        "task": "직원 권한 회귀 테스트를 실패시켜 배포가 중단되는지 확인합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "CI는 변경을 검사하고 CD는 검증된 버전을 배포합니다. 권한 회귀 검사는 배포 게이트에 넣어 실패할 때 자동 중단하게 합니다.",
+        "walkthrough": [
+          "직원 권한 테스트를 의도적으로 실패시키기",
+          "배포 단계가 실행되지 않는지 확인하기",
+          "성공 시 버전과 결과 기록하기"
+        ],
+        "pitfall": "테스트 결과와 실제 배포 버전이 다르면 통과 증거가 의미 없습니다.",
+        "mastery": "실패는 배포를 막고 성공 버전은 추적됩니다.",
+        "deliverable": "CI에서 권한 검사가 통과한 버전만 배포 후보로 묶도록 설정한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 19",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w19():\n    stages = [\"lint\", \"test\", \"build\"]\n    results = {\"lint\": True, \"test\": False, \"build\": True}\n    assert not all(results[s] for s in stages)  # 실패한 테스트는 배포를 멈춘다.",
+          "expected": "WEEK 19: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 직원 권한 테스트를 의도적으로 실패시키기 결과를 예상해 보세요. 실행 후 성공 시 버전과 결과 기록하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "테스트 결과와 실제 배포 버전이 다르면 통과 증거가 의미 없습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "자동 배포는 테스트 실패를 감추면 오히려 장애를 빨리 퍼뜨립니다. lint·test·build의 모든 게이트가 통과할 때만 다음 단계로 넘기는 규칙을 코드로 확인합니다. 이번 주의 문제는 ‘CI에서 권한 검사가 통과한 버전만 배포 후보로 묶도록 설정한다.’입니다. 먼저 입력과 결과를 구분하세요. CI는 변경을 검사하고 CD는 검증된 버전을 배포합니다. 권한 회귀 검사는 배포 게이트에 넣어 실패할 때 자동 중단하게 합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 테스트 결과와 실제 배포 버전이 다르면 통과 증거가 의미 없습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘실패는 배포를 막고 성공 버전은 추적됩니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "점진적 릴리스",
+      "outcome": "연습 매장 한 곳에만 변경을 적용하고 실패율 기준에 따라 확대 여부를 결정한다.",
+      "lesson": {
+        "explanation": "점진적 출시는 일부 사용자에게 먼저 변경을 보이고 관측 후 확대합니다. 되돌리기 기준을 사전에 정합니다.",
+        "task": "매장 한 곳에만 변경을 켜고 실패율 임계값을 넘으면 원복합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "점진적 릴리스는 한 그룹만 새 기능을 사용하게 하여 위험을 줄입니다. 실패율 임계값과 원복 방법을 먼저 정합니다.",
+        "walkthrough": [
+          "시험 매장 한 곳에 기능 켜기",
+          "오류율 상승 시 자동/수동 원복 조건 쓰기",
+          "다른 매장 영향 확인하기"
+        ],
+        "pitfall": "데이터 구조를 되돌릴 수 없는데 코드만 원복하는 계획은 불완전합니다.",
+        "mastery": "영향 범위가 제한되고 중단 조건을 실제로 시험합니다.",
+        "deliverable": "연습 매장 한 곳에만 변경을 적용하고 실패율 기준에 따라 확대 여부를 결정한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 20",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w20():\n    canary = {\"old\": {\"errors\": 1, \"total\": 100}, \"new\": {\"errors\": 7, \"total\": 100}}\n    error_rate = lambda p: p[\"errors\"] / p[\"total\"]\n    assert error_rate(canary[\"new\"]) > error_rate(canary[\"old\"])\n    assert error_rate(canary[\"new\"]) > .05  # 점진 배포 중단",
+          "expected": "WEEK 20: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 시험 매장 한 곳에 기능 켜기 결과를 예상해 보세요. 실행 후 다른 매장 영향 확인하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "데이터 구조를 되돌릴 수 없는데 코드만 원복하는 계획은 불완전합니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "점진적 릴리스에서는 새 버전과 기존 버전의 오류율을 나란히 봅니다. 새 버전 오류가 임계값을 넘으면 확산을 멈추고 이전 버전으로 되돌립니다. 이번 주의 문제는 ‘연습 매장 한 곳에만 변경을 적용하고 실패율 기준에 따라 확대 여부를 결정한다.’입니다. 먼저 입력과 결과를 구분하세요. 점진적 릴리스는 한 그룹만 새 기능을 사용하게 하여 위험을 줄입니다. 실패율 임계값과 원복 방법을 먼저 정합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 데이터 구조를 되돌릴 수 없는데 코드만 원복하는 계획은 불완전합니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘영향 범위가 제한되고 중단 조건을 실제로 시험합니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "캡스톤 범위 정하기",
+      "outcome": "본인이 만든 서비스에서 지켜야 할 업무 세 가지와 복구 목표를 고른다.",
+      "lesson": {
+        "explanation": "운영 캡스톤에서는 반드시 지킬 업무, 예상 장애와 복구 시간을 먼저 명시합니다.",
+        "task": "내 서비스의 핵심 동선 세 개와 최대 복구 시간을 적습니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "캡스톤은 실서비스의 핵심 동선과 장애 대응을 한 묶음으로 검증합니다. 정상 화면, 저장, 권한, 백업을 각각 증거로 남깁니다.",
+        "walkthrough": [
+          "핵심 동선 세 개 고르기",
+          "각 동선의 실패 사례와 RTO 쓰기",
+          "기능/운영 점검표 만들기"
+        ],
+        "pitfall": "기능 목록이 많아도 복구를 시연하지 못하면 운영 준비가 끝나지 않습니다.",
+        "mastery": "동선별 성공 기준과 복구 목표가 측정 가능합니다.",
+        "deliverable": "본인이 만든 서비스에서 지켜야 할 업무 세 가지와 복구 목표를 고른다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 21",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w21():\n    scope = {\"user\": \"운영자\", \"goal\": \"10분 내 복원\", \"proof\": \"별도 DB 조회\"}\n    assert all(scope.values())",
+          "expected": "WEEK 21: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 핵심 동선 세 개 고르기 결과를 예상해 보세요. 실행 후 기능/운영 점검표 만들기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "기능 목록이 많아도 복구를 시연하지 못하면 운영 준비가 끝나지 않습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "캡스톤은 '운영이 잘 된다'가 아니라 몇 분 안에 무엇을 복원할지로 측정합니다. 검증할 관찰 증거를 프로젝트 시작 전에 정해 놓으세요. 이번 주의 문제는 ‘본인이 만든 서비스에서 지켜야 할 업무 세 가지와 복구 목표를 고른다.’입니다. 먼저 입력과 결과를 구분하세요. 캡스톤은 실서비스의 핵심 동선과 장애 대응을 한 묶음으로 검증합니다. 정상 화면, 저장, 권한, 백업을 각각 증거로 남깁니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 기능 목록이 많아도 복구를 시연하지 못하면 운영 준비가 끝나지 않습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘동선별 성공 기준과 복구 목표가 측정 가능합니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "운영 인수 자료 제작",
+      "outcome": "현재 구성·백업·권한·배포·알림 위치를 동료가 따라할 수 있게 정리한다.",
+      "lesson": {
+        "explanation": "인수 자료에는 소유자, 배포, 백업, 권한, 로그와 알림 접근 절차를 모아 둡니다.",
+        "task": "동료가 계정 없이도 읽을 수 있는 구성 지도와 필요한 접근 요청 목록을 만듭니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "운영 인계 문서는 구성 지도와 실제 명령, 접근 신청 절차, 연락처, 복구 순서가 있어야 합니다. 키 자체를 문서에 적지 않습니다.",
+        "walkthrough": [
+          "환경별 주소와 로그 위치 적기",
+          "필요한 권한을 역할로 설명하기",
+          "빈 환경에서 준비 단계를 동료에게 맡기기"
+        ],
+        "pitfall": "문서에 실제 비밀키를 붙여 넣으면 인계 자료가 위험합니다.",
+        "mastery": "동료가 필요한 접근을 안전하게 요청하고 주요 점검을 재현합니다.",
+        "deliverable": "현재 구성·백업·권한·배포·알림 위치를 동료가 따라할 수 있게 정리한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 22",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w22():\n    runbook = [\"오류율 확인\", \"배포 중지\", \"백업 위치 확인\", \"복원\", \"상태 확인\"]\n    assert runbook.index(\"백업 위치 확인\") < runbook.index(\"복원\")",
+          "expected": "WEEK 22: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 환경별 주소와 로그 위치 적기 결과를 예상해 보세요. 실행 후 빈 환경에서 준비 단계를 동료에게 맡기기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "문서에 실제 비밀키를 붙여 넣으면 인계 자료가 위험합니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "인수 문서에는 경보에서 복구까지 순서가 있어야 합니다. 담당자가 급한 상황에서도 위에서 아래로 따라 할 수 있게 명령과 확인 결과를 짝지어 적습니다. 이번 주의 문제는 ‘현재 구성·백업·권한·배포·알림 위치를 동료가 따라할 수 있게 정리한다.’입니다. 먼저 입력과 결과를 구분하세요. 운영 인계 문서는 구성 지도와 실제 명령, 접근 신청 절차, 연락처, 복구 순서가 있어야 합니다. 키 자체를 문서에 적지 않습니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 문서에 실제 비밀키를 붙여 넣으면 인계 자료가 위험합니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘동료가 필요한 접근을 안전하게 요청하고 주요 점검을 재현합니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "동료와 복구 검증",
+      "outcome": "동료가 인수 자료만 읽고 샘플 장애를 복구하는지 관찰하고 모호한 단계를 고친다.",
+      "lesson": {
+        "explanation": "복구 문서는 다른 사람이 수행할 수 있어야 합니다. 모호한 단계를 관찰해 수정합니다.",
+        "task": "동료가 샘플 장애를 복구하면서 막힌 문장과 걸린 시간을 기록합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "복구 연습에서 막힌 문장은 문서의 결함입니다. 수행자의 행동과 시간을 관찰하고 수정 후 같은 상황을 다시 시험합니다.",
+        "walkthrough": [
+          "샘플 장애를 동료에게 전달하기",
+          "단계별 걸린 시간과 질문 기록하기",
+          "불명확한 문장 고쳐 재실행하기"
+        ],
+        "pitfall": "작성자가 옆에서 구두로 알려주면 인계 품질을 검증할 수 없습니다.",
+        "mastery": "문서만으로 복원하고 목표 시간 안에 끝냅니다.",
+        "deliverable": "동료가 인수 자료만 읽고 샘플 장애를 복구하는지 관찰하고 모호한 단계를 고친다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 23",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w23():\n    rehearsal = {\"operator\": \"A\", \"reviewer\": \"B\", \"restored\": True}\n    assert rehearsal[\"operator\"] != rehearsal[\"reviewer\"] and rehearsal[\"restored\"]",
+          "expected": "WEEK 23: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 샘플 장애를 동료에게 전달하기 결과를 예상해 보세요. 실행 후 불명확한 문장 고쳐 재실행하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "작성자가 옆에서 구두로 알려주면 인계 품질을 검증할 수 없습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "만든 사람이 아닌 동료가 같은 백업을 복구해 봐야 문서의 누락이 드러납니다. 실행자와 검토자를 분리하고 성공 화면의 DB 값까지 확인합니다. 이번 주의 문제는 ‘동료가 인수 자료만 읽고 샘플 장애를 복구하는지 관찰하고 모호한 단계를 고친다.’입니다. 먼저 입력과 결과를 구분하세요. 복구 연습에서 막힌 문장은 문서의 결함입니다. 수행자의 행동과 시간을 관찰하고 수정 후 같은 상황을 다시 시험합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 작성자가 옆에서 구두로 알려주면 인계 품질을 검증할 수 없습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘문서만으로 복원하고 목표 시간 안에 끝냅니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    },
+    {
+      "title": "최종 운영 판정",
+      "outcome": "배포 후보의 점검표와 복원 리허설 기록을 근거로 출시 또는 보류 사유를 설명한다.",
+      "lesson": {
+        "explanation": "출시 판정은 테스트, 복원 결과, 남은 위험과 담당자의 근거를 한 번에 확인합니다.",
+        "task": "점검표에서 실패 항목 하나를 찾아 보류 사유와 수정 조건을 설명합니다.",
+        "check": "이번 주 결과를 다시 실행해 목표가 재현되는지 확인하세요. 입력이나 상황 하나를 바꾼 뒤 달라진 결과와 수정한 내용을 기록합니다.",
+        "duration": "4~8시간",
+        "dayReference": [],
+        "body": "최종 운영 판정은 합격·보류의 근거가 명확해야 합니다. 심각한 실패를 숨기지 않고 수정 후 다시 시험할 조건을 정합니다.",
+        "walkthrough": [
+          "전체 점검표 실행하기",
+          "실패 항목 하나의 영향·재현법·수정 책임 적기",
+          "출시 보류/진행 근거 제시하기"
+        ],
+        "pitfall": "점검표를 채웠다는 사실이 실제 테스트 통과와 같지 않습니다.",
+        "mastery": "남은 위험과 다음 검증 날짜·담당자가 결정됩니다.",
+        "deliverable": "배포 후보의 점검표와 복원 리허설 기록을 근거로 출시 또는 보류 사유를 설명한다.",
+        "lab": {
+          "language": "python",
+          "command": "python -m week_labs.ops 24",
+          "source": "week_labs/ops.py",
+          "projectFile": "practice_kits/service-ops/backup.py",
+          "code": "def w24():\n    gates = {\"backup\": True, \"rollback\": True, \"secret_check\": False}\n    assert not all(gates.values())  # 비밀정보 확인 전에는 출시 판정 불가",
+          "expected": "WEEK 24: 정상·실패 경계 확인 통과",
+          "experiment": "코드를 실행하기 전에 전체 점검표 실행하기 결과를 예상해 보세요. 실행 후 출시 보류/진행 근거 제시하기에 해당하는 값이나 입력 하나를 바꾸고 다시 실행하세요. assert/check가 실패하는 이유와 수정 후 출력을 기록하세요.",
+          "failure": "점검표를 채웠다는 사실이 실제 테스트 통과와 같지 않습니다.",
+          "scope": "로컬에서 하나의 계약을 확인하는 축소 실습입니다. 다음으로 practice_kits/service-ops/backup.py에 이번 주 결과물을 구현하고 실제 화면·DB·환경에서 다시 검증하세요."
+        },
+        "deepDive": "최종 운영 판정은 백업·되돌리기·비밀정보 검사가 모두 참이어야 합니다. 한 게이트라도 실패하면 출시를 중단하고 원인과 재검증 결과를 기록합니다. 이번 주의 문제는 ‘배포 후보의 점검표와 복원 리허설 기록을 근거로 출시 또는 보류 사유를 설명한다.’입니다. 먼저 입력과 결과를 구분하세요. 최종 운영 판정은 합격·보류의 근거가 명확해야 합니다. 심각한 실패를 숨기지 않고 수정 후 다시 시험할 조건을 정합니다. 코드에서는 정상 입력에 대한 확인과 잘못된 상태를 막는 확인을 찾습니다. 실행 전에는 예상 출력과 실패할 입력을 기록하고, 실행 후에는 어떤 조건문 또는 자료 구조가 결과를 바꿨는지 한 줄씩 추적하세요. 점검표를 채웠다는 사실이 실제 테스트 통과와 같지 않습니다. 이 실패가 생기면 원본 데이터를 보존하고 입력값·재현 단계·수정 후 결과를 남깁니다. 마지막에는 ‘남은 위험과 다음 검증 날짜·담당자가 결정됩니다.’라는 통과 기준을 자신의 결과물에 적용해 보세요. 제공된 코드는 한 가지 계약의 출발점이며 완성 제품은 아닙니다."
+      }
+    }
+  ]
+}

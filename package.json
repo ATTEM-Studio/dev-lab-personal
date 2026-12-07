@@ -1,0 +1,1 @@
+{"name":"dev-lab","private":true,"scripts":{"dev":"python3 preview.py"}}

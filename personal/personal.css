@@ -1,0 +1,8 @@
+:root{font:16px/1.6 system-ui,sans-serif;color:#141c30;background:#f3f5fa}
+*{box-sizing:border-box}body{margin:0}main{max-width:880px;margin:auto;padding:24px 16px 48px}
+header,section{background:#fff;border:1px solid #dde3ed;border-radius:20px;padding:clamp(16px,4vw,32px);margin:0 0 14px}
+h1,h2,h3,p{margin:0 0 .65rem}h1{font-size:clamp(30px,6vw,55px);line-height:1.13}.tag{font-size:.82rem;color:#294ab3;font-weight:800;letter-spacing:.1em}a{color:#2145ad}
+form,#paths,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}form label{flex:1 1 210px;font-weight:650}select,button{font:inherit;min-height:44px;border-radius:10px;border:1px solid #abb7ce;padding:8px 12px;max-width:100%}select{display:block;width:100%;background:white;color:#141c30}
+button{cursor:pointer;color:#192955;background:white}form button,[aria-pressed="true"],button.primary{background:#2346b2;color:white;border-color:#2346b2}button:disabled{cursor:default;opacity:.55}
+#status{margin:12px 0;color:#233e8d}details,.card{border:1px solid #dde3ed;border-radius:12px;margin-top:10px;padding:12px}summary{cursor:pointer;font-weight:700;min-height:38px}
+code{overflow-wrap:anywhere;background:#eff2f8;padding:2px 4px}small{color:#44516a}.current{border-color:#7795ee}

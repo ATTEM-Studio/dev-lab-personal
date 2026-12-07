@@ -1,0 +1,2 @@
+# DEV LAB Personal 0.1
+Keep the existing six tracks intact. Add a personal home with a three-question starting recommendation, three tracks, a tool workshop, and browser-local progress. Use one static allowlist, no new backend dependencies. Give Codex repository-local teaching instructions and Windows a loopback-only launcher. Ship runnable foundational labs separately from later guided curriculum. Verify legacy tests, local routing, and browser state recovery. Audit before release.
